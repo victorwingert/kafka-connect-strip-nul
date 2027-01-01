@@ -70,7 +70,7 @@ public abstract class DropUnavailable<R extends ConnectRecord<R>> implements Tra
                 k -> envelopeWithout(k.schema(), k.dropped()));
         Struct value = new Struct(schema);
         for (Field field : schema.fields()) {
-            Object original = envelope.get(field.name());
+            Object original = envelope.getWithoutDefault(field.name());
             value.put(field, ROWS.contains(field.name()) && original != null
                     ? rowWithout((Struct) original, field.schema())
                     : original);
@@ -122,7 +122,7 @@ public abstract class DropUnavailable<R extends ConnectRecord<R>> implements Tra
     private static Struct rowWithout(Struct row, Schema schema) {
         Struct copy = new Struct(schema);
         for (Field field : schema.fields()) {
-            copy.put(field, row.get(field.name()));
+            copy.put(field, row.getWithoutDefault(field.name()));
         }
         return copy;
     }

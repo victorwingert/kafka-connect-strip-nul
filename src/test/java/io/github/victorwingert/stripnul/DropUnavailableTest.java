@@ -136,4 +136,22 @@ class DropUnavailableTest {
         assertNull(after(out).schema().field("ITP_ST_COMPLEMENTO"));
         assertSame(out.valueSchema().field("op").schema(), Schema.STRING_SCHEMA);
     }
+
+    // Struct.get answers the default of the schema for a null, and the copy
+    // would then carry it as the value of the column.
+    @Test
+    void keepsANullInAColumnWithADefault() {
+        Schema row = SchemaBuilder.struct().optional()
+                .field("ITP_CH_EMAIL", SchemaBuilder.string().optional().defaultValue("N").build())
+                .field("ITP_ST_COMPLEMENTO", Schema.OPTIONAL_STRING_SCHEMA)
+                .build();
+        Schema envelope = SchemaBuilder.struct().field("before", row).field("after", row).build();
+        Struct after = new Struct(row).put("ITP_CH_EMAIL", null).put("ITP_ST_COMPLEMENTO", PLACEHOLDER);
+        SinkRecord in = new SinkRecord("topic", 0, null, null, envelope, new Struct(envelope).put("after", after), 0);
+
+        Struct out = after(apply(in));
+
+        assertEquals(List.of("ITP_CH_EMAIL"), names(out.schema()));
+        assertNull(out.getWithoutDefault("ITP_CH_EMAIL"));
+    }
 }
