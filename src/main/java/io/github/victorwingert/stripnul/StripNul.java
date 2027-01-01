@@ -46,7 +46,7 @@ public abstract class StripNul<R extends ConnectRecord<R>> implements Transforma
     private static Struct strip(Struct struct) {
         Struct copy = null;
         for (Field field : struct.schema().fields()) {
-            Object original = struct.get(field);
+            Object original = struct.getWithoutDefault(field.name());
             Object stripped = strip(original);
             if (stripped != original && copy == null) {
                 copy = copyOf(struct);
@@ -61,7 +61,7 @@ public abstract class StripNul<R extends ConnectRecord<R>> implements Transforma
     private static Struct copyOf(Struct struct) {
         Struct copy = new Struct(struct.schema());
         for (Field field : struct.schema().fields()) {
-            copy.put(field, struct.get(field));
+            copy.put(field, struct.getWithoutDefault(field.name()));
         }
         return copy;
     }

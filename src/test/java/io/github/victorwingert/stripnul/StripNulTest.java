@@ -72,4 +72,20 @@ class StripNulTest {
 
         assertEquals("X", out.getString("COD"));
     }
+
+    // Struct.get answers the default of the schema for a null, and the copy
+    // would then carry it as the value of the column.
+    @Test
+    void keepsANullInAColumnWithADefault() {
+        Schema row = SchemaBuilder.struct()
+                .field("EMAIL", SchemaBuilder.string().optional().defaultValue("N").build())
+                .field("CHAVE", Schema.OPTIONAL_STRING_SCHEMA)
+                .build();
+        Struct in = new Struct(row).put("EMAIL", null).put("CHAVE", "a\u0000b");
+
+        Struct out = value(new StripNul.Value<SinkRecord>().apply(new SinkRecord("topic", 0, null, null, row, in, 0)));
+
+        assertEquals("ab", out.getString("CHAVE"));
+        assertNull(out.getWithoutDefault("EMAIL"));
+    }
 }
